@@ -1,0 +1,2819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyConnect - Student Professional Network</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        
+        .gradient-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .gradient-secondary { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .gradient-success { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .gradient-warning { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+        .gradient-premium { background: linear-gradient(135deg, #ffd700 0%, #ffb347 100%); }
+        .gradient-danger { background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%); }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .sidebar-item {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .sidebar-item:hover {
+            background: rgba(99, 102, 241, 0.1);
+            border-radius: 12px;
+        }
+        
+        .sidebar-item.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+        }
+        
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 90%;
+            max-height: 90%;
+            overflow-y: auto;
+            animation: modalSlideIn 0.3s ease-out;
+        }
+        
+        @keyframes modalSlideIn {
+            from { opacity: 0; transform: scale(0.9) translateY(-20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #10b981;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            z-index: 1001;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+        
+        .toast.show {
+            transform: translateX(0);
+        }
+        
+        .chat-room {
+            border-left: 4px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .chat-room.active {
+            border-left-color: #667eea;
+            background: #f3f4f6;
+        }
+        
+        .chat-room.premium {
+            border-left-color: #ffd700;
+        }
+        
+        .live-indicator {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .xp-bar {
+            background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+            height: 8px;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+        
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .badge-verified { background: #dbeafe; color: #1d4ed8; }
+        .badge-premium { background: #fef3c7; color: #d97706; }
+        .badge-mentor { background: #dcfce7; color: #16a34a; }
+        .badge-hr { background: #fce7f3; color: #be185d; }
+        
+        .reel-card {
+            aspect-ratio: 9/16;
+            border-radius: 16px;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .reel-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.8));
+            color: white;
+            padding: 1rem;
+        }
+        
+        .live-room {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 16px;
+            color: white;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .live-room::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+        
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .dev-tool-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            border: 1px solid #e5e7eb;
+            transition: all 0.3s ease;
+        }
+        
+        .dev-tool-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px -12px rgba(0,0,0,0.15);
+        }
+        
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .notification-dot {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            width: 12px;
+            height: 12px;
+            background: #ef4444;
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+        
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            space-x: 4px;
+        }
+        
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #6b7280;
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+        
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+        
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        
+        .progress-ring-circle {
+            stroke-dasharray: 251.2;
+            stroke-dashoffset: 251.2;
+            transition: stroke-dashoffset 0.5s ease-in-out;
+        }
+        
+        .ai-suggestion {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            margin: 0.25rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .ai-suggestion:hover {
+            opacity: 0.9;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <div class="flex items-center space-x-2">
+            <i class="fas fa-check-circle"></i>
+            <span id="toast-message">Action completed successfully!</span>
+        </div>
+    </div>
+    
+    <!-- Main App -->
+    <div id="main-app" class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <div class="w-80 bg-white shadow-xl border-r border-gray-200 flex flex-col">
+            <!-- Logo & Profile -->
+            <div class="p-6 border-b border-gray-100">
+                <div class="flex items-center space-x-3 mb-6">
+                    <div class="gradient-primary text-white p-3 rounded-xl">
+                        <i class="fas fa-graduation-cap text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-800">StudyConnect</h1>
+                        <p class="text-sm text-gray-500">Student Professional Network</p>
+                    </div>
+                </div>
+                
+                <!-- User Profile Card -->
+                <div class="bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl p-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="relative">
+                            <div class="w-12 h-12 gradient-primary rounded-full flex items-center justify-center text-white font-bold text-lg">
+                                AK
+                            </div>
+                            <div class="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 border-2 border-white rounded-full"></div>
+                            <div class="absolute -top-1 -right-1 w-5 h-5 bg-blue-600 border-2 border-white rounded-full flex items-center justify-center">
+                                <i class="fas fa-check text-white text-xs"></i>
+                            </div>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-semibold text-gray-800">Arjun Kumar</h3>
+                            <p class="text-sm text-gray-600">CS Student • Final Year</p>
+                            <div class="flex items-center space-x-2 mt-1">
+                                <div class="flex items-center space-x-1">
+                                    <i class="fas fa-star text-yellow-500 text-xs"></i>
+                                    <span class="text-xs text-gray-500">Level 12</span>
+                                </div>
+                                <div class="flex items-center space-x-1">
+                                    <i class="fas fa-users text-blue-500 text-xs"></i>
+                                    <span class="text-xs text-gray-500">1,247 connections</span>
+                                </div>
+                            </div>
+                            <!-- XP Progress Bar -->
+                            <div class="mt-2">
+                                <div class="flex items-center justify-between text-xs text-gray-500 mb-1">
+                                    <span>XP Progress</span>
+                                    <span>2,340 / 3,000</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="xp-bar w-4/5 h-2 rounded-full"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Navigation Menu -->
+            <div class="flex-1 p-4 space-y-2 overflow-y-auto scrollbar-hide">
+                <div onclick="showSection('dashboard')" class="sidebar-item active flex items-center space-x-3 p-3">
+                    <i class="fas fa-home text-lg"></i>
+                    <span class="font-medium">Dashboard</span>
+                    <span class="ml-auto bg-blue-500 text-white text-xs px-2 py-1 rounded-full">New</span>
+                </div>
+                
+                <div onclick="showSection('chat-rooms')" class="sidebar-item flex items-center space-x-3 p-3 text-gray-600">
+                    <i class="fas fa-comments text-lg"></i>
+                    <span class="font-medium">Chat Rooms</span>
+                    <span class="ml-auto bg-red-500 text-white text-xs px-2 py-1 rounded-full" id="chat-notifications">12</span>
+                </div>
+                
+                <div onclick="showSection('live-talks')" class="sidebar-item flex items-center space-x-3 p-3 text-gray-600">
+                    <i class="fas fa-microphone text-lg"></i>
+                    <span class="font-medium">Live Talks</span>
+                    <span class="ml-auto bg-green-500 text-white text-xs px-2 py-1 rounded-full live-indicator">Live</span>
+                </div>
+                
+                <div onclick="showSection('proreels')" class="sidebar-item flex items-center space-x-3 p-3 text-gray-600">
+                    <i class="fas fa-video text-lg"></i>
+                    <span class="font-medium">ProReels</span>
+                    <span class="ml-auto bg-purple-500 text-white text-xs px-2 py-1 rounded-full">Hot</span>
+                </div>
+                
+                <div onclick="showSection('resume-builder')" class="sidebar-item flex items-center space-x-3 p-3 text-gray-600">
+                    <i class="fas fa-file-alt text-lg"></i>
+                    <span class="font-medium">Smart Resume</span>
+                    <span class="ml-auto bg-orange-500 text-white text-xs px-2 py-1 rounded-full">AI</span>
+                </div>
+                
+                <div onclick="showSection('dev-tools')" class="sidebar-item flex items-center space-x-3 p-3 text-gray-600">
+                    <i class="fas fa-tools text-lg"></i>
+                    <span class="font-medium">Dev Tools</span>
+                    <span class="ml-auto bg-indigo-500 text-white text-xs px-2 py-1 rounded-full">Pro</span>
+                </div>
+                
+                <div onclick="showSection('job-board')" class="sidebar-item flex items-center space-x-3 p-3 text-gray-600">
+                    <i class="fas fa-briefcase text-lg"></i>
+                    <span class="font-medium">Job Board</span>
+                    <span class="ml-auto bg-green-500 text-white text-xs px-2 py-1 rounded-full" id="job-count">156</span>
+                </div>
+                
+                <div onclick="showSection('leaderboard')" class="sidebar-item flex items-center space-x-3 p-3 text-gray-600">
+                    <i class="fas fa-trophy text-lg"></i>
+                    <span class="font-medium">Leaderboard</span>
+                    <span class="ml-auto bg-yellow-500 text-white text-xs px-2 py-1 rounded-full">Top</span>
+                </div>
+                
+                <div class="pt-4 border-t border-gray-100">
+                    <div onclick="showSection('premium')" class="sidebar-item flex items-center space-x-3 p-3 text-yellow-600 bg-yellow-50 rounded-xl">
+                        <i class="fas fa-crown text-lg"></i>
+                        <span class="font-medium">Premium</span>
+                        <span class="ml-auto text-xs">₹100/mo</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content Area -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Top Header -->
+            <div class="bg-white shadow-sm border-b border-gray-200 px-8 py-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 id="page-title" class="text-2xl font-bold text-gray-800">Dashboard</h2>
+                        <p id="page-subtitle" class="text-gray-600">Welcome back! Here's what's happening in your network</p>
+                    </div>
+                    
+                    <div class="flex items-center space-x-4">
+                        <!-- Search -->
+                        <div class="relative">
+                            <input type="text" id="global-search" placeholder="Search students, jobs, content..." class="w-80 pl-10 pr-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                        </div>
+                        
+                        <!-- AI Assistant -->
+                        <button onclick="showAIAssistant()" class="gradient-primary text-white px-4 py-2 rounded-xl hover:opacity-90 font-medium">
+                            <i class="fas fa-robot mr-2"></i>AI Help
+                        </button>
+                        
+                        <!-- Notifications -->
+                        <div class="relative">
+                            <button onclick="showNotifications()" class="p-2 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition-colors">
+                                <i class="fas fa-bell text-xl"></i>
+                                <div class="notification-dot"></div>
+                            </button>
+                        </div>
+                        
+                        <!-- Profile Menu -->
+                        <div class="relative">
+                            <button onclick="showProfileMenu()" class="flex items-center space-x-2 p-2 hover:bg-gray-50 rounded-xl transition-colors">
+                                <div class="w-8 h-8 gradient-primary rounded-full flex items-center justify-center text-white font-bold">
+                                    AK
+                                </div>
+                                <i class="fas fa-chevron-down text-gray-400"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Content Sections -->
+            <div class="flex-1 overflow-y-auto bg-gray-50">
+                
+                <!-- Dashboard Section -->
+                <div id="dashboard-section" class="section active p-8">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <!-- Left Column -->
+                        <div class="lg:col-span-2 space-y-8">
+                            <!-- Quick Stats -->
+                            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                                <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-12 h-12 gradient-primary rounded-xl flex items-center justify-center">
+                                            <i class="fas fa-star text-white"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-2xl font-bold text-gray-800">2,340</p>
+                                            <p class="text-sm text-gray-600">XP Points</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-12 h-12 gradient-success rounded-xl flex items-center justify-center">
+                                            <i class="fas fa-users text-white"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-2xl font-bold text-gray-800">1,247</p>
+                                            <p class="text-sm text-gray-600">Connections</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-12 h-12 gradient-warning rounded-xl flex items-center justify-center">
+                                            <i class="fas fa-briefcase text-white"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-2xl font-bold text-gray-800">23</p>
+                                            <p class="text-sm text-gray-600">Job Applications</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-12 h-12 gradient-secondary rounded-xl flex items-center justify-center">
+                                            <i class="fas fa-video text-white"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-2xl font-bold text-gray-800">45</p>
+                                            <p class="text-sm text-gray-600">ProReels</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Recent Activity Feed -->
+                            <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+                                <div class="flex items-center justify-between mb-6">
+                                    <h3 class="text-xl font-bold text-gray-800">Recent Activity</h3>
+                                    <button onclick="refreshFeed()" class="text-blue-600 hover:text-blue-800 font-medium">
+                                        <i class="fas fa-refresh mr-2"></i>Refresh
+                                    </button>
+                                </div>
+                                
+                                <div class="space-y-6" id="activity-feed">
+                                    <!-- Activity items will be populated by JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Right Column -->
+                        <div class="space-y-8">
+                            <!-- Live Talks Widget -->
+                            <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="text-lg font-bold text-gray-800">Live Talks</h3>
+                                    <span class="bg-red-500 text-white text-xs px-2 py-1 rounded-full live-indicator">3 Live</span>
+                                </div>
+                                
+                                <div class="space-y-3" id="live-talks-widget">
+                                    <!-- Live talks will be populated by JavaScript -->
+                                </div>
+                                
+                                <button onclick="showSection('live-talks')" class="w-full mt-4 gradient-primary text-white py-2 rounded-xl hover:opacity-90 font-medium">
+                                    Join Live Talks
+                                </button>
+                            </div>
+                            
+                            <!-- Top Contributors -->
+                            <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+                                <h3 class="text-lg font-bold text-gray-800 mb-4">Top Contributors</h3>
+                                
+                                <div class="space-y-3" id="top-contributors">
+                                    <!-- Top contributors will be populated by JavaScript -->
+                                </div>
+                                
+                                <button onclick="showSection('leaderboard')" class="w-full mt-4 border border-gray-300 text-gray-700 py-2 rounded-xl hover:bg-gray-50 font-medium">
+                                    View Leaderboard
+                                </button>
+                            </div>
+                            
+                            <!-- Quick Actions -->
+                            <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+                                <h3 class="text-lg font-bold text-gray-800 mb-4">Quick Actions</h3>
+                                
+                                <div class="space-y-3">
+                                    <button onclick="showSection('resume-builder')" class="w-full flex items-center space-x-3 p-3 text-left hover:bg-gray-50 rounded-xl transition-colors">
+                                        <div class="w-10 h-10 gradient-primary rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-file-alt text-white"></i>
+                                        </div>
+                                        <div>
+                                            <p class="font-medium text-gray-800">Build Resume</p>
+                                            <p class="text-sm text-gray-600">AI-powered resume builder</p>
+                                        </div>
+                                    </button>
+                                    
+                                    <button onclick="createProReel()" class="w-full flex items-center space-x-3 p-3 text-left hover:bg-gray-50 rounded-xl transition-colors">
+                                        <div class="w-10 h-10 gradient-secondary rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-video text-white"></i>
+                                        </div>
+                                        <div>
+                                            <p class="font-medium text-gray-800">Create ProReel</p>
+                                            <p class="text-sm text-gray-600">Share your journey</p>
+                                        </div>
+                                    </button>
+                                    
+                                    <button onclick="startLiveTalk()" class="w-full flex items-center space-x-3 p-3 text-left hover:bg-gray-50 rounded-xl transition-colors">
+                                        <div class="w-10 h-10 gradient-warning rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-microphone text-white"></i>
+                                        </div>
+                                        <div>
+                                            <p class="font-medium text-gray-800">Start Live Talk</p>
+                                            <p class="text-sm text-gray-600">Host a discussion</p>
+                                        </div>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Chat Rooms Section -->
+                <div id="chat-rooms-section" class="section p-8">
+                    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                        <!-- Chat Rooms List -->
+                        <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+                            <h3 class="text-lg font-bold text-gray-800 mb-4">Chat Rooms</h3>
+                            
+                            <div class="space-y-2" id="chat-rooms-list">
+                                <!-- Chat rooms will be populated by JavaScript -->
+                            </div>
+                        </div>
+                        
+                        <!-- Chat Window -->
+                        <div class="lg:col-span-3 bg-white rounded-2xl shadow-lg border border-gray-100 flex flex-col h-96">
+                            <div class="p-4 border-b border-gray-200">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <h4 id="current-room-name" class="font-bold text-gray-800">Select a room to start chatting</h4>
+                                        <p id="current-room-info" class="text-sm text-gray-600">Choose from the available chat rooms</p>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <span id="room-members" class="text-sm text-gray-600"></span>
+                                        <button onclick="showRoomInfo()" class="p-2 text-gray-600 hover:bg-gray-100 rounded-lg">
+                                            <i class="fas fa-info-circle"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex-1 overflow-y-auto p-4 space-y-4" id="chat-messages">
+                                <div class="text-center text-gray-500 py-8">
+                                    <i class="fas fa-comments text-4xl mb-4"></i>
+                                    <p>Select a chat room to start the conversation</p>
+                                </div>
+                            </div>
+                            
+                            <div class="p-4 border-t border-gray-200">
+                                <div class="flex items-center space-x-3">
+                                    <button onclick="attachFile()" class="p-2 text-gray-600 hover:bg-gray-100 rounded-lg">
+                                        <i class="fas fa-paperclip"></i>
+                                    </button>
+                                    <button onclick="showEmojiPicker()" class="p-2 text-gray-600 hover:bg-gray-100 rounded-lg">
+                                        <i class="fas fa-smile"></i>
+                                    </button>
+                                    <div class="flex-1 relative">
+                                        <input type="text" id="chat-input" placeholder="Type your message..." class="w-full pl-4 pr-12 py-3 border border-gray-300 rounded-2xl focus:ring-2 focus:ring-blue-500" onkeypress="handleChatKeyPress(event)">
+                                        <button onclick="showAISuggestions()" class="absolute right-3 top-1/2 transform -translate-y-1/2 p-1 text-blue-600 hover:text-blue-800">
+                                            <i class="fas fa-magic"></i>
+                                        </button>
+                                    </div>
+                                    <button onclick="sendChatMessage()" class="gradient-primary text-white p-3 rounded-full hover:opacity-90">
+                                        <i class="fas fa-paper-plane"></i>
+                                    </button>
+                                </div>
+                                
+                                <!-- AI Suggestions -->
+                                <div id="ai-suggestions" class="mt-2 hidden">
+                                    <div class="flex flex-wrap">
+                                        <!-- AI suggestions will be populated here -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Live Talks Section -->
+                <div id="live-talks-section" class="section p-8">
+                    <div class="max-w-6xl mx-auto">
+                        <!-- Header -->
+                        <div class="flex items-center justify-between mb-8">
+                            <div>
+                                <h2 class="text-3xl font-bold text-gray-800">Live Talks</h2>
+                                <p class="text-gray-600">Join live audio/video discussions with the community</p>
+                            </div>
+                            <button onclick="createLiveTalk()" class="gradient-primary text-white px-6 py-3 rounded-xl hover:opacity-90 font-medium">
+                                <i class="fas fa-plus mr-2"></i>Start Live Talk
+                            </button>
+                        </div>
+                        
+                        <!-- Live Rooms Grid -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="live-rooms-grid">
+                            <!-- Live rooms will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- ProReels Section -->
+                <div id="proreels-section" class="section p-8">
+                    <div class="max-w-6xl mx-auto">
+                        <!-- Header -->
+                        <div class="flex items-center justify-between mb-8">
+                            <div>
+                                <h2 class="text-3xl font-bold text-gray-800">ProReels</h2>
+                                <p class="text-gray-600">Career-focused short videos from the community</p>
+                            </div>
+                            <button onclick="createProReel()" class="gradient-secondary text-white px-6 py-3 rounded-xl hover:opacity-90 font-medium">
+                                <i class="fas fa-video mr-2"></i>Create Reel
+                            </button>
+                        </div>
+                        
+                        <!-- Filter Tabs -->
+                        <div class="flex items-center space-x-4 mb-8">
+                            <button onclick="filterReels('all')" class="px-4 py-2 bg-blue-600 text-white rounded-xl font-medium">All</button>
+                            <button onclick="filterReels('resume-tips')" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-xl font-medium hover:bg-gray-300">Resume Tips</button>
+                            <button onclick="filterReels('interview')" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-xl font-medium hover:bg-gray-300">Interview</button>
+                            <button onclick="filterReels('startup')" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-xl font-medium hover:bg-gray-300">Startup Ideas</button>
+                            <button onclick="filterReels('coding')" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-xl font-medium hover:bg-gray-300">Coding</button>
+                        </div>
+                        
+                        <!-- Reels Grid -->
+                        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4" id="proreels-grid">
+                            <!-- ProReels will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Resume Builder Section -->
+                <div id="resume-builder-section" class="section p-8">
+                    <div class="max-w-4xl mx-auto">
+                        <div class="text-center mb-12">
+                            <h2 class="text-3xl font-bold text-gray-800 mb-4">Smart Resume Builder</h2>
+                            <p class="text-xl text-gray-600">AI-powered resume creation with ATS optimization</p>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                            <!-- Resume Builder Tools -->
+                            <div class="space-y-6">
+                                <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+                                    <h3 class="text-xl font-bold text-gray-800 mb-4">Resume Tools</h3>
+                                    
+                                    <div class="space-y-4">
+                                        <button onclick="startResumeBuilder()" class="w-full flex items-center space-x-4 p-4 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors">
+                                            <div class="w-12 h-12 gradient-primary rounded-xl flex items-center justify-center">
+                                                <i class="fas fa-file-alt text-white"></i>
+                                            </div>
+                                            <div class="text-left">
+                                                <h4 class="font-semibold text-gray-800">Build New Resume</h4>
+                                                <p class="text-sm text-gray-600">Start from scratch with AI assistance</p>
+                                            </div>
+                                        </button>
+                                        
+                                        <button onclick="uploadResume()" class="w-full flex items-center space-x-4 p-4 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors">
+                                            <div class="w-12 h-12 gradient-success rounded-xl flex items-center justify-center">
+                                                <i class="fas fa-upload text-white"></i>
+                                            </div>
+                                            <div class="text-left">
+                                                <h4 class="font-semibold text-gray-800">Upload & Optimize</h4>
+                                                <p class="text-sm text-gray-600">Improve existing resume with AI</p>
+                                            </div>
+                                        </button>
+                                        
+                                        <button onclick="atsChecker()" class="w-full flex items-center space-x-4 p-4 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors">
+                                            <div class="w-12 h-12 gradient-warning rounded-xl flex items-center justify-center">
+                                                <i class="fas fa-search text-white"></i>
+                                            </div>
+                                            <div class="text-left">
+                                                <h4 class="font-semibold text-gray-800">ATS Checker</h4>
+                                                <p class="text-sm text-gray-600">Check ATS compatibility score</p>
+                                            </div>
+                                        </button>
+                                        
+                                        <button onclick="coverLetterGenerator()" class="w-full flex items-center space-x-4 p-4 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors">
+                                            <div class="w-12 h-12 gradient-secondary rounded-xl flex items-center justify-center">
+                                                <i class="fas fa-envelope text-white"></i>
+                                            </div>
+                                            <div class="text-left">
+                                                <h4 class="font-semibold text-gray-800">Cover Letter Generator</h4>
+                                                <p class="text-sm text-gray-600">AI-powered cover letters</p>
+                                            </div>
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <!-- Job Application Tracker -->
+                                <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+                                    <h3 class="text-xl font-bold text-gray-800 mb-4">Application Tracker</h3>
+                                    
+                                    <div class="space-y-3" id="application-tracker">
+                                        <!-- Applications will be populated by JavaScript -->
+                                    </div>
+                                    
+                                    <button onclick="autoApplyJobs()" class="w-full mt-4 gradient-primary text-white py-3 rounded-xl hover:opacity-90 font-medium">
+                                        <i class="fas fa-magic mr-2"></i>Auto Apply to Jobs
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Resume Templates -->
+                            <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+                                <h3 class="text-xl font-bold text-gray-800 mb-4">Resume Templates</h3>
+                                
+                                <div class="grid grid-cols-2 gap-4" id="resume-templates">
+                                    <!-- Templates will be populated by JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Dev Tools Section -->
+                <div id="dev-tools-section" class="section p-8">
+                    <div class="max-w-6xl mx-auto">
+                        <div class="text-center mb-12">
+                            <h2 class="text-3xl font-bold text-gray-800 mb-4">Developer Tools</h2>
+                            <p class="text-xl text-gray-600">Essential tools for your development journey</p>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="dev-tools-grid">
+                            <!-- Dev tools will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Job Board Section -->
+                <div id="job-board-section" class="section p-8">
+                    <div class="max-w-7xl mx-auto">
+                        <!-- Header with Resume Upload -->
+                        <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100 mb-8">
+                            <div class="flex items-center justify-between mb-6">
+                                <div>
+                                    <h2 class="text-2xl font-bold text-gray-800">Smart Job Board</h2>
+                                    <p class="text-gray-600">AI-powered job matching based on your resume and skills</p>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <button onclick="showJobPostModal()" class="gradient-success text-white px-6 py-3 rounded-xl hover:opacity-90 font-medium">
+                                        <i class="fas fa-plus mr-2"></i>Post Job
+                                    </button>
+                                    <button onclick="showResumeUpload()" class="gradient-primary text-white px-6 py-3 rounded-xl hover:opacity-90 font-medium">
+                                        <i class="fas fa-upload mr-2"></i>Upload Resume
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Resume Status & AI Matching -->
+                            <div id="resume-status" class="bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl p-4 mb-6">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-12 h-12 gradient-primary rounded-xl flex items-center justify-center">
+                                            <i class="fas fa-file-alt text-white"></i>
+                                        </div>
+                                        <div>
+                                            <h3 class="font-bold text-gray-800">Resume Analysis Complete</h3>
+                                            <p class="text-sm text-gray-600">Found 23 matching jobs • Skills: React, JavaScript, Python</p>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-semibold mb-1">
+                                            ATS Score: 92/100
+                                        </div>
+                                        <button onclick="optimizeResume()" class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                                            <i class="fas fa-magic mr-1"></i>Optimize Resume
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Search and Filters -->
+                            <div class="flex items-center space-x-4 mb-4">
+                                <div class="flex-1 relative">
+                                    <input type="text" id="job-search" placeholder="Search jobs, companies, skills..." class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500" onkeyup="searchJobs()">
+                                    <i class="fas fa-search absolute left-3 top-4 text-gray-400"></i>
+                                </div>
+                                <select id="location-filter" class="border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500" onchange="filterJobs()">
+                                    <option value="">All Locations</option>
+                                    <option value="remote">Remote</option>
+                                    <option value="bangalore">Bangalore</option>
+                                    <option value="mumbai">Mumbai</option>
+                                    <option value="delhi">Delhi</option>
+                                    <option value="hyderabad">Hyderabad</option>
+                                    <option value="pune">Pune</option>
+                                </select>
+                                <select id="type-filter" class="border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500" onchange="filterJobs()">
+                                    <option value="">All Types</option>
+                                    <option value="internship">Internship</option>
+                                    <option value="full-time">Full-time</option>
+                                    <option value="part-time">Part-time</option>
+                                    <option value="freelance">Freelance</option>
+                                </select>
+                                <select id="experience-filter" class="border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500" onchange="filterJobs()">
+                                    <option value="">All Experience</option>
+                                    <option value="fresher">Fresher</option>
+                                    <option value="0-1">0-1 years</option>
+                                    <option value="1-3">1-3 years</option>
+                                    <option value="3-5">3-5 years</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Job Portal Integration -->
+                            <div class="flex items-center space-x-4">
+                                <span class="text-sm font-medium text-gray-700">Auto-apply on:</span>
+                                <div class="flex items-center space-x-3">
+                                    <label class="flex items-center space-x-2 cursor-pointer">
+                                        <input type="checkbox" checked class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                                        <span class="text-sm text-gray-700">LinkedIn</span>
+                                    </label>
+                                    <label class="flex items-center space-x-2 cursor-pointer">
+                                        <input type="checkbox" checked class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                                        <span class="text-sm text-gray-700">Naukri</span>
+                                    </label>
+                                    <label class="flex items-center space-x-2 cursor-pointer">
+                                        <input type="checkbox" checked class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                                        <span class="text-sm text-gray-700">Internshala</span>
+                                    </label>
+                                    <label class="flex items-center space-x-2 cursor-pointer">
+                                        <input type="checkbox" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                                        <span class="text-sm text-gray-700">Indeed</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                            <!-- Left Sidebar - Filters & Recommendations -->
+                            <div class="space-y-6">
+                                <!-- AI Recommendations -->
+                                <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+                                    <h3 class="text-lg font-bold text-gray-800 mb-4">
+                                        <i class="fas fa-robot text-blue-600 mr-2"></i>AI Recommendations
+                                    </h3>
+                                    <div class="space-y-3" id="ai-recommendations">
+                                        <!-- AI recommendations will be populated -->
+                                    </div>
+                                </div>
+                                
+                                <!-- Saved Jobs -->
+                                <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+                                    <h3 class="text-lg font-bold text-gray-800 mb-4">
+                                        <i class="fas fa-bookmark text-purple-600 mr-2"></i>Saved Jobs
+                                    </h3>
+                                    <div class="space-y-3" id="saved-jobs">
+                                        <p class="text-sm text-gray-600">No saved jobs yet</p>
+                                    </div>
+                                </div>
+                                
+                                <!-- Application Status -->
+                                <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+                                    <h3 class="text-lg font-bold text-gray-800 mb-4">
+                                        <i class="fas fa-chart-line text-green-600 mr-2"></i>Application Stats
+                                    </h3>
+                                    <div class="space-y-3">
+                                        <div class="flex justify-between items-center">
+                                            <span class="text-sm text-gray-600">Applied</span>
+                                            <span class="font-semibold text-gray-800">23</span>
+                                        </div>
+                                        <div class="flex justify-between items-center">
+                                            <span class="text-sm text-gray-600">In Review</span>
+                                            <span class="font-semibold text-blue-600">8</span>
+                                        </div>
+                                        <div class="flex justify-between items-center">
+                                            <span class="text-sm text-gray-600">Interviews</span>
+                                            <span class="font-semibold text-green-600">3</span>
+                                        </div>
+                                        <div class="flex justify-between items-center">
+                                            <span class="text-sm text-gray-600">Offers</span>
+                                            <span class="font-semibold text-yellow-600">1</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Main Jobs List -->
+                            <div class="lg:col-span-3">
+                                <!-- Sort Options -->
+                                <div class="flex items-center justify-between mb-6">
+                                    <div class="flex items-center space-x-4">
+                                        <span class="text-sm font-medium text-gray-700">Sort by:</span>
+                                        <select id="sort-jobs" class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500" onchange="sortJobs()">
+                                            <option value="relevance">Relevance</option>
+                                            <option value="date">Date Posted</option>
+                                            <option value="salary">Salary</option>
+                                            <option value="match">Match Score</option>
+                                        </select>
+                                    </div>
+                                    <div class="text-sm text-gray-600">
+                                        Showing <span id="jobs-count">156</span> jobs
+                                    </div>
+                                </div>
+                                
+                                <div class="space-y-6" id="jobs-list">
+                                    <!-- Jobs will be populated by JavaScript -->
+                                </div>
+                                
+                                <!-- Load More -->
+                                <div class="text-center mt-8">
+                                    <button onclick="loadMoreJobs()" class="border border-gray-300 text-gray-700 px-8 py-3 rounded-xl hover:bg-gray-50 font-medium">
+                                        Load More Jobs
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Leaderboard Section -->
+                <div id="leaderboard-section" class="section p-8">
+                    <div class="max-w-4xl mx-auto">
+                        <div class="text-center mb-12">
+                            <h2 class="text-3xl font-bold text-gray-800 mb-4">Community Leaderboard</h2>
+                            <p class="text-xl text-gray-600">Top contributors and achievers in our community</p>
+                        </div>
+                        
+                        <!-- Leaderboard Tabs -->
+                        <div class="flex items-center justify-center space-x-4 mb-8">
+                            <button onclick="showLeaderboard('weekly')" class="px-6 py-3 bg-blue-600 text-white rounded-xl font-medium">This Week</button>
+                            <button onclick="showLeaderboard('monthly')" class="px-6 py-3 bg-gray-200 text-gray-700 rounded-xl font-medium hover:bg-gray-300">This Month</button>
+                            <button onclick="showLeaderboard('alltime')" class="px-6 py-3 bg-gray-200 text-gray-700 rounded-xl font-medium hover:bg-gray-300">All Time</button>
+                        </div>
+                        
+                        <!-- Leaderboard List -->
+                        <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+                            <div class="p-6 border-b border-gray-200">
+                                <h3 class="text-xl font-bold text-gray-800">Top Contributors</h3>
+                            </div>
+                            
+                            <div class="divide-y divide-gray-200" id="leaderboard-list">
+                                <!-- Leaderboard entries will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Premium Section -->
+                <div id="premium-section" class="section p-8">
+                    <div class="max-w-4xl mx-auto">
+                        <div class="text-center mb-12">
+                            <div class="gradient-premium text-white p-4 rounded-full w-20 h-20 mx-auto mb-6 flex items-center justify-center">
+                                <i class="fas fa-crown text-3xl"></i>
+                            </div>
+                            <h2 class="text-3xl font-bold text-gray-800 mb-4">StudyConnect Premium</h2>
+                            <p class="text-xl text-gray-600">Unlock exclusive features and accelerate your career</p>
+                        </div>
+                        
+                        <!-- Premium Features -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+                            <div class="bg-white rounded-2xl shadow-lg p-8 border border-gray-100 text-center">
+                                <div class="gradient-primary text-white p-4 rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center">
+                                    <i class="fas fa-comments text-2xl"></i>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-800 mb-3">Premium Chat Access</h3>
+                                <p class="text-gray-600">Chat with HR, Co-founders, and Mentors</p>
+                            </div>
+                            
+                            <div class="bg-white rounded-2xl shadow-lg p-8 border border-gray-100 text-center">
+                                <div class="gradient-success text-white p-4 rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center">
+                                    <i class="fas fa-microphone text-2xl"></i>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-800 mb-3">Host Live Talks</h3>
+                                <p class="text-gray-600">Create and moderate your own discussions</p>
+                            </div>
+                            
+                            <div class="bg-white rounded-2xl shadow-lg p-8 border border-gray-100 text-center">
+                                <div class="gradient-warning text-white p-4 rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center">
+                                    <i class="fas fa-robot text-2xl"></i>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-800 mb-3">AI Career Tools</h3>
+                                <p class="text-gray-600">Enhanced resume builder and job matching</p>
+                            </div>
+                            
+                            <div class="bg-white rounded-2xl shadow-lg p-8 border border-gray-100 text-center">
+                                <div class="gradient-secondary text-white p-4 rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center">
+                                    <i class="fas fa-star text-2xl"></i>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-800 mb-3">Featured Content</h3>
+                                <p class="text-gray-600">Get your reels and posts featured</p>
+                            </div>
+                            
+                            <div class="bg-white rounded-2xl shadow-lg p-8 border border-gray-100 text-center">
+                                <div class="gradient-premium text-white p-4 rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center">
+                                    <i class="fas fa-crown text-2xl"></i>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-800 mb-3">Premium Badge</h3>
+                                <p class="text-gray-600">Stand out with exclusive Pro+ badge</p>
+                            </div>
+                            
+                            <div class="bg-white rounded-2xl shadow-lg p-8 border border-gray-100 text-center">
+                                <div class="gradient-danger text-white p-4 rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center">
+                                    <i class="fas fa-tools text-2xl"></i>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-800 mb-3">Full Dev Tools</h3>
+                                <p class="text-gray-600">Access all developer tools and features</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Pricing -->
+                        <div class="bg-gradient-to-r from-yellow-400 to-orange-500 rounded-2xl p-8 text-center text-white">
+                            <h3 class="text-2xl font-bold mb-4">Special Student Offer</h3>
+                            <p class="text-xl mb-6">Get Premium for just ₹100/month - That's less than ₹4 per day!</p>
+                            <button onclick="upgradeToPremium()" class="bg-white text-orange-500 px-8 py-3 rounded-xl font-bold text-lg hover:bg-gray-100 transition-colors">
+                                Upgrade Now
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modals -->
+    
+    <!-- AI Assistant Modal -->
+    <div id="ai-assistant-modal" class="modal">
+        <div class="modal-content w-full max-w-2xl">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-2xl font-bold text-gray-800">AI Career Assistant</h3>
+                <button onclick="closeModal('ai-assistant-modal')" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-4 mb-6">
+                <div class="bg-blue-50 rounded-xl p-4">
+                    <div class="flex items-start space-x-3">
+                        <div class="w-8 h-8 gradient-primary rounded-full flex items-center justify-center">
+                            <i class="fas fa-robot text-white text-sm"></i>
+                        </div>
+                        <div>
+                            <p class="text-gray-800">Hi! I'm your AI career assistant. How can I help you today?</p>
+                            <div class="flex flex-wrap gap-2 mt-3">
+                                <button onclick="askAI('resume')" class="ai-suggestion">Resume tips</button>
+                                <button onclick="askAI('interview')" class="ai-suggestion">Interview prep</button>
+                                <button onclick="askAI('jobs')" class="ai-suggestion">Job search</button>
+                                <button onclick="askAI('skills')" class="ai-suggestion">Skill development</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-3">
+                <input type="text" id="ai-input" placeholder="Ask me anything about your career..." class="flex-1 px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500">
+                <button onclick="sendAIMessage()" class="gradient-primary text-white px-6 py-3 rounded-xl hover:opacity-90 font-medium">
+                    Send
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Create ProReel Modal -->
+    <div id="create-reel-modal" class="modal">
+        <div class="modal-content w-full max-w-lg">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-2xl font-bold text-gray-800">Create ProReel</h3>
+                <button onclick="closeModal('create-reel-modal')" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Video Upload</label>
+                    <div class="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center">
+                        <i class="fas fa-video text-4xl text-gray-400 mb-4"></i>
+                        <p class="text-gray-600 mb-2">Upload your 60-second career video</p>
+                        <button class="gradient-primary text-white px-4 py-2 rounded-lg">Choose File</button>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Caption</label>
+                    <textarea rows="3" class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500" placeholder="Write a caption for your reel..."></textarea>
+                    <button onclick="generateCaption()" class="mt-2 text-blue-600 hover:text-blue-800 text-sm font-medium">
+                        <i class="fas fa-magic mr-1"></i>Generate AI Caption
+                    </button>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Category</label>
+                    <select class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500">
+                        <option>Resume Tips</option>
+                        <option>Interview Journey</option>
+                        <option>Startup Ideas</option>
+                        <option>Coding Tutorial</option>
+                        <option>Career Advice</option>
+                    </select>
+                </div>
+                
+                <div class="flex space-x-3">
+                    <button onclick="closeModal('create-reel-modal')" class="flex-1 border border-gray-300 text-gray-700 py-3 rounded-xl hover:bg-gray-50 font-medium">
+                        Cancel
+                    </button>
+                    <button onclick="publishReel()" class="flex-1 gradient-secondary text-white py-3 rounded-xl hover:opacity-90 font-medium">
+                        Publish Reel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Job Post Modal -->
+    <div id="job-post-modal" class="modal">
+        <div class="modal-content w-full max-w-2xl">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-2xl font-bold text-gray-800">Post a Job</h3>
+                <button onclick="closeModal('job-post-modal')" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Job Title *</label>
+                        <input type="text" id="job-title" class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500" placeholder="e.g. Software Developer Intern">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Company Name *</label>
+                        <input type="text" id="job-company" class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500" placeholder="e.g. Google">
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Location *</label>
+                        <select id="job-location" class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500">
+                            <option value="">Select Location</option>
+                            <option value="remote">Remote</option>
+                            <option value="bangalore">Bangalore</option>
+                            <option value="mumbai">Mumbai</option>
+                            <option value="delhi">Delhi</option>
+                            <option value="hyderabad">Hyderabad</option>
+                            <option value="pune">Pune</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Job Type *</label>
+                        <select id="job-type" class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500">
+                            <option value="">Select Type</option>
+                            <option value="internship">Internship</option>
+                            <option value="full-time">Full-time</option>
+                            <option value="part-time">Part-time</option>
+                            <option value="freelance">Freelance</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Experience Level</label>
+                        <select id="job-experience" class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500">
+                            <option value="fresher">Fresher</option>
+                            <option value="0-1">0-1 years</option>
+                            <option value="1-3">1-3 years</option>
+                            <option value="3-5">3-5 years</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Salary Range</label>
+                        <input type="text" id="job-salary" class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500" placeholder="e.g. ₹5-8 LPA or ₹30,000/month">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Application Deadline</label>
+                        <input type="date" id="job-deadline" class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Required Skills *</label>
+                    <input type="text" id="job-skills" class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500" placeholder="e.g. JavaScript, React, Node.js (comma separated)">
+                    <p class="text-xs text-gray-500 mt-1">Separate skills with commas</p>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Job Description *</label>
+                    <textarea rows="6" id="job-description" class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500" placeholder="Describe the role, responsibilities, and requirements..."></textarea>
+                    <button onclick="generateJobDescription()" class="mt-2 text-blue-600 hover:text-blue-800 text-sm font-medium">
+                        <i class="fas fa-magic mr-1"></i>Generate AI Description
+                    </button>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Application Method</label>
+                    <div class="space-y-3">
+                        <label class="flex items-center space-x-3">
+                            <input type="radio" name="application-method" value="platform" checked class="text-blue-600 focus:ring-blue-500">
+                            <span class="text-gray-700">Apply through StudyConnect platform</span>
+                        </label>
+                        <label class="flex items-center space-x-3">
+                            <input type="radio" name="application-method" value="email" class="text-blue-600 focus:ring-blue-500">
+                            <span class="text-gray-700">Apply via email:</span>
+                            <input type="email" id="application-email" class="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500" placeholder="hr@company.com">
+                        </label>
+                        <label class="flex items-center space-x-3">
+                            <input type="radio" name="application-method" value="external" class="text-blue-600 focus:ring-blue-500">
+                            <span class="text-gray-700">External link:</span>
+                            <input type="url" id="application-url" class="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500" placeholder="https://company.com/careers">
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="flex space-x-3">
+                    <button onclick="closeModal('job-post-modal')" class="flex-1 border border-gray-300 text-gray-700 py-3 rounded-xl hover:bg-gray-50 font-medium">
+                        Cancel
+                    </button>
+                    <button onclick="publishJob()" class="flex-1 gradient-success text-white py-3 rounded-xl hover:opacity-90 font-medium">
+                        Post Job
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Resume Upload Modal -->
+    <div id="resume-upload-modal" class="modal">
+        <div class="modal-content w-full max-w-lg">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-2xl font-bold text-gray-800">Upload Resume</h3>
+                <button onclick="closeModal('resume-upload-modal')" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-6">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Upload Your Resume</label>
+                    <div class="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center">
+                        <i class="fas fa-file-upload text-4xl text-gray-400 mb-4"></i>
+                        <p class="text-gray-600 mb-2">Drop your resume here or click to browse</p>
+                        <p class="text-sm text-gray-500 mb-4">Supports PDF, DOC, DOCX (Max 5MB)</p>
+                        <button class="gradient-primary text-white px-6 py-2 rounded-lg">Choose File</button>
+                    </div>
+                </div>
+                
+                <div class="bg-blue-50 rounded-xl p-4">
+                    <h4 class="font-semibold text-blue-800 mb-2">
+                        <i class="fas fa-magic mr-2"></i>AI Analysis Features
+                    </h4>
+                    <ul class="text-sm text-blue-700 space-y-1">
+                        <li>• ATS compatibility score</li>
+                        <li>• Skill extraction and matching</li>
+                        <li>• Job recommendations based on your profile</li>
+                        <li>• Resume optimization suggestions</li>
+                        <li>• Auto-fill job applications</li>
+                    </ul>
+                </div>
+                
+                <div class="flex space-x-3">
+                    <button onclick="closeModal('resume-upload-modal')" class="flex-1 border border-gray-300 text-gray-700 py-3 rounded-xl hover:bg-gray-50 font-medium">
+                        Cancel
+                    </button>
+                    <button onclick="analyzeResume()" class="flex-1 gradient-primary text-white py-3 rounded-xl hover:opacity-90 font-medium">
+                        Upload & Analyze
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global Data
+        let currentUser = {
+            id: 'user1',
+            name: 'Arjun Kumar',
+            role: 'CS Student',
+            year: 'Final Year',
+            college: 'IIT Delhi',
+            avatar: 'AK',
+            level: 12,
+            xp: 2340,
+            maxXp: 3000,
+            connections: 1247,
+            premium: false,
+            badges: ['verified', 'code-mentor', 'resume-pro']
+        };
+
+        let currentSection = 'dashboard';
+        let currentChatRoom = null;
+        
+        // Chat Rooms Data
+        let chatRooms = [
+            {
+                id: 'job-seekers',
+                name: 'Job Seekers',
+                description: 'Resume, exams, career talk',
+                members: 2847,
+                online: 234,
+                premium: false,
+                category: 'career',
+                active: true
+            },
+            {
+                id: 'developers',
+                name: 'Developers',
+                description: 'Code help, GitHub sharing',
+                members: 1923,
+                online: 156,
+                premium: false,
+                category: 'tech',
+                active: false
+            },
+            {
+                id: 'entrepreneurs',
+                name: 'Entrepreneurs',
+                description: 'Funding, MVP ideas',
+                members: 1456,
+                online: 89,
+                premium: false,
+                category: 'business',
+                active: false
+            },
+            {
+                id: 'college-interns',
+                name: 'College/Interns',
+                description: 'First jobs, career doubts',
+                members: 3421,
+                online: 298,
+                premium: false,
+                category: 'student',
+                active: false
+            },
+            {
+                id: 'hr-recruiters',
+                name: 'HR / Recruiters',
+                description: 'Interview Q&A, hiring',
+                members: 567,
+                online: 45,
+                premium: true,
+                category: 'premium',
+                active: false
+            },
+            {
+                id: 'co-founders',
+                name: 'Co-Founders',
+                description: 'Startup collab, ideas',
+                members: 234,
+                online: 23,
+                premium: true,
+                category: 'premium',
+                active: false
+            },
+            {
+                id: 'mentors',
+                name: 'Influencers / Mentors',
+                description: 'Guidance, AMA',
+                members: 189,
+                online: 12,
+                premium: true,
+                category: 'premium',
+                active: false
+            }
+        ];
+
+        // Sample chat messages
+        let chatMessages = {
+            'job-seekers': [
+                {
+                    id: 1,
+                    user: 'Priya Sharma',
+                    avatar: 'PS',
+                    message: 'Just got selected for SDE role at Amazon! Thanks for all the resume tips 🎉',
+                    timestamp: '2 min ago',
+                    badges: ['verified']
+                },
+                {
+                    id: 2,
+                    user: 'Rahul Gupta',
+                    avatar: 'RG',
+                    message: 'Congratulations! Can you share your interview experience?',
+                    timestamp: '1 min ago',
+                    badges: []
+                },
+                {
+                    id: 3,
+                    user: 'Maya Patel',
+                    avatar: 'MP',
+                    message: 'That\'s amazing! I have Amazon interview next week, any tips?',
+                    timestamp: '30 sec ago',
+                    badges: ['premium']
+                }
+            ]
+        };
+
+        // Live Talks Data
+        let liveTalks = [
+            {
+                id: 1,
+                title: 'Interview Tips for FAANG',
+                host: 'Sarah Johnson',
+                hostAvatar: 'SJ',
+                participants: 234,
+                duration: '15 min',
+                category: 'interview',
+                live: true
+            },
+            {
+                id: 2,
+                title: 'Pitch Your Startup Idea',
+                host: 'Vikram Shah',
+                hostAvatar: 'VS',
+                participants: 89,
+                duration: '22 min',
+                category: 'startup',
+                live: true
+            },
+            {
+                id: 3,
+                title: 'React vs Vue: Tech Stack Talk',
+                host: 'Dev Community',
+                hostAvatar: 'DC',
+                participants: 156,
+                duration: '8 min',
+                category: 'tech',
+                live: true
+            }
+        ];
+
+        // ProReels Data
+        let proReels = [
+            {
+                id: 1,
+                title: 'My Google Interview Journey',
+                creator: 'Ankit Sharma',
+                creatorAvatar: 'AS',
+                views: '12.5K',
+                likes: 1240,
+                category: 'interview',
+                thumbnail: 'gradient-primary'
+            },
+            {
+                id: 2,
+                title: '5 Resume Mistakes to Avoid',
+                creator: 'HR Expert',
+                creatorAvatar: 'HE',
+                views: '8.9K',
+                likes: 890,
+                category: 'resume-tips',
+                thumbnail: 'gradient-success'
+            },
+            {
+                id: 3,
+                title: 'Building My First Startup',
+                creator: 'Startup Founder',
+                creatorAvatar: 'SF',
+                views: '15.2K',
+                likes: 1520,
+                category: 'startup',
+                thumbnail: 'gradient-warning'
+            },
+            {
+                id: 4,
+                title: 'JavaScript Tips & Tricks',
+                creator: 'Code Master',
+                creatorAvatar: 'CM',
+                views: '6.7K',
+                likes: 670,
+                category: 'coding',
+                thumbnail: 'gradient-secondary'
+            }
+        ];
+
+        // Jobs Data
+        let jobs = [
+            {
+                id: 1,
+                title: 'Software Development Intern',
+                company: 'Google',
+                location: 'bangalore',
+                type: 'internship',
+                salary: '₹50,000/month',
+                experience: 'fresher',
+                skills: ['Python', 'JavaScript', 'React'],
+                posted: '2 hours ago',
+                applicants: 234,
+                match: 95,
+                description: 'Join Google as a Software Development Intern and work on cutting-edge projects...',
+                featured: true,
+                urgent: false,
+                saved: false,
+                applied: false
+            },
+            {
+                id: 2,
+                title: 'Frontend Developer',
+                company: 'Flipkart',
+                location: 'remote',
+                type: 'full-time',
+                salary: '₹8-12 LPA',
+                experience: '0-1',
+                skills: ['React', 'CSS', 'JavaScript'],
+                posted: '1 day ago',
+                applicants: 156,
+                match: 88,
+                description: 'Build amazing user experiences for millions of Flipkart customers...',
+                featured: false,
+                urgent: true,
+                saved: false,
+                applied: true
+            },
+            {
+                id: 3,
+                title: 'Data Science Intern',
+                company: 'Microsoft',
+                location: 'hyderabad',
+                type: 'internship',
+                salary: '₹40,000/month',
+                experience: 'fresher',
+                skills: ['Python', 'Machine Learning', 'SQL'],
+                posted: '3 hours ago',
+                applicants: 89,
+                match: 92,
+                description: 'Work with Microsoft\'s AI team on machine learning projects...',
+                featured: false,
+                urgent: false,
+                saved: true,
+                applied: false
+            },
+            {
+                id: 4,
+                title: 'Full Stack Developer',
+                company: 'Zomato',
+                location: 'delhi',
+                type: 'full-time',
+                salary: '₹6-10 LPA',
+                experience: '1-3',
+                skills: ['Node.js', 'React', 'MongoDB'],
+                posted: '5 hours ago',
+                applicants: 78,
+                match: 85,
+                description: 'Build scalable food delivery solutions used by millions...',
+                featured: false,
+                urgent: false,
+                saved: false,
+                applied: false
+            },
+            {
+                id: 5,
+                title: 'Mobile App Developer',
+                company: 'Paytm',
+                location: 'mumbai',
+                type: 'full-time',
+                salary: '₹7-11 LPA',
+                experience: '0-1',
+                skills: ['React Native', 'Flutter', 'JavaScript'],
+                posted: '1 day ago',
+                applicants: 123,
+                match: 78,
+                description: 'Develop mobile applications for India\'s leading fintech platform...',
+                featured: true,
+                urgent: false,
+                saved: false,
+                applied: false
+            },
+            {
+                id: 6,
+                title: 'Backend Developer Intern',
+                company: 'Swiggy',
+                location: 'bangalore',
+                type: 'internship',
+                salary: '₹35,000/month',
+                experience: 'fresher',
+                skills: ['Java', 'Spring Boot', 'MySQL'],
+                posted: '6 hours ago',
+                applicants: 67,
+                match: 82,
+                description: 'Work on backend systems powering food delivery across India...',
+                featured: false,
+                urgent: true,
+                saved: false,
+                applied: false
+            },
+            {
+                id: 7,
+                title: 'DevOps Engineer',
+                company: 'Razorpay',
+                location: 'remote',
+                type: 'full-time',
+                salary: '₹10-15 LPA',
+                experience: '1-3',
+                skills: ['AWS', 'Docker', 'Kubernetes'],
+                posted: '2 days ago',
+                applicants: 45,
+                match: 75,
+                description: 'Manage cloud infrastructure for India\'s fastest growing payments company...',
+                featured: false,
+                urgent: false,
+                saved: false,
+                applied: false
+            },
+            {
+                id: 8,
+                title: 'UI/UX Designer',
+                company: 'BYJU\'S',
+                location: 'bangalore',
+                type: 'full-time',
+                salary: '₹5-8 LPA',
+                experience: '0-1',
+                skills: ['Figma', 'Adobe XD', 'Prototyping'],
+                posted: '4 hours ago',
+                applicants: 91,
+                match: 70,
+                description: 'Design engaging educational experiences for millions of students...',
+                featured: false,
+                urgent: false,
+                saved: false,
+                applied: false
+            }
+        ];
+
+        let filteredJobs = [...jobs];
+        let savedJobs = [];
+        let appliedJobs = [];
+        let aiRecommendations = [
+            {
+                title: 'Software Development Intern at Google',
+                reason: 'Perfect match for your React & Python skills',
+                match: 95,
+                jobId: 1
+            },
+            {
+                title: 'Data Science Intern at Microsoft',
+                reason: 'Your ML coursework aligns perfectly',
+                match: 92,
+                jobId: 3
+            },
+            {
+                title: 'Full Stack Developer at Zomato',
+                reason: 'Great opportunity to learn Node.js',
+                match: 85,
+                jobId: 4
+            }
+        ];
+
+        // Leaderboard Data
+        let leaderboard = [
+            {
+                rank: 1,
+                name: 'Priya Sharma',
+                avatar: 'PS',
+                xp: 15420,
+                level: 28,
+                badges: ['mentor', 'verified', 'premium'],
+                contributions: 'Helped 234 students with resumes'
+            },
+            {
+                rank: 2,
+                name: 'Rahul Gupta',
+                avatar: 'RG',
+                xp: 12890,
+                level: 24,
+                badges: ['code-master', 'verified'],
+                contributions: 'Shared 45 coding tutorials'
+            },
+            {
+                rank: 3,
+                name: 'Maya Patel',
+                avatar: 'MP',
+                xp: 11230,
+                level: 22,
+                badges: ['startup-star', 'premium'],
+                contributions: 'Hosted 12 live startup talks'
+            },
+            {
+                rank: 4,
+                name: 'Arjun Kumar',
+                avatar: 'AK',
+                xp: 2340,
+                level: 12,
+                badges: ['verified', 'code-mentor'],
+                contributions: 'Active community member'
+            }
+        ];
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+        });
+
+        function initializeApp() {
+            renderDashboard();
+            renderChatRooms();
+            renderLiveTalks();
+            renderProReels();
+            renderDevTools();
+            renderJobs();
+            renderLeaderboard();
+        }
+
+        // Section Management
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionName + '-section').classList.add('active');
+            
+            // Update sidebar active state
+            document.querySelectorAll('.sidebar-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Find and activate the clicked sidebar item
+            const clickedItem = document.querySelector(`[onclick="showSection('${sectionName}')"]`);
+            if (clickedItem) {
+                clickedItem.classList.add('active');
+            }
+            
+            // Update page title and subtitle
+            const titles = {
+                'dashboard': { title: 'Dashboard', subtitle: 'Welcome back! Here\'s what\'s happening in your network' },
+                'chat-rooms': { title: 'Chat Rooms', subtitle: 'Connect with students and professionals in role-based rooms' },
+                'live-talks': { title: 'Live Talks', subtitle: 'Join live audio/video discussions with the community' },
+                'proreels': { title: 'ProReels', subtitle: 'Career-focused short videos from the community' },
+                'resume-builder': { title: 'Smart Resume Builder', subtitle: 'AI-powered resume creation with ATS optimization' },
+                'dev-tools': { title: 'Developer Tools', subtitle: 'Essential tools for your development journey' },
+                'job-board': { title: 'Job Board', subtitle: 'Opportunities curated for students and fresh graduates' },
+                'leaderboard': { title: 'Leaderboard', subtitle: 'Top contributors and achievers in our community' },
+                'premium': { title: 'Premium', subtitle: 'Unlock exclusive features and accelerate your career' }
+            };
+            
+            if (titles[sectionName]) {
+                document.getElementById('page-title').textContent = titles[sectionName].title;
+                document.getElementById('page-subtitle').textContent = titles[sectionName].subtitle;
+            }
+            
+            currentSection = sectionName;
+        }
+
+        // Dashboard Functions
+        function renderDashboard() {
+            renderActivityFeed();
+            renderLiveTalksWidget();
+            renderTopContributors();
+        }
+
+        function renderActivityFeed() {
+            const activityFeed = document.getElementById('activity-feed');
+            const activities = [
+                {
+                    type: 'achievement',
+                    user: 'Priya Sharma',
+                    avatar: 'PS',
+                    action: 'got selected for SDE role at Amazon',
+                    time: '2 hours ago',
+                    icon: 'fa-trophy',
+                    color: 'text-yellow-500'
+                },
+                {
+                    type: 'reel',
+                    user: 'Rahul Gupta',
+                    avatar: 'RG',
+                    action: 'posted a new ProReel about interview tips',
+                    time: '4 hours ago',
+                    icon: 'fa-video',
+                    color: 'text-purple-500'
+                },
+                {
+                    type: 'talk',
+                    user: 'Maya Patel',
+                    avatar: 'MP',
+                    action: 'started a live talk about startup funding',
+                    time: '6 hours ago',
+                    icon: 'fa-microphone',
+                    color: 'text-green-500'
+                },
+                {
+                    type: 'connection',
+                    user: 'Vikram Shah',
+                    avatar: 'VS',
+                    action: 'connected with you',
+                    time: '1 day ago',
+                    icon: 'fa-user-plus',
+                    color: 'text-blue-500'
+                }
+            ];
+
+            activityFeed.innerHTML = activities.map(activity => `
+                <div class="flex items-start space-x-4">
+                    <div class="w-10 h-10 gradient-primary rounded-full flex items-center justify-center text-white font-bold">
+                        ${activity.avatar}
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-gray-800">
+                            <span class="font-semibold">${activity.user}</span> ${activity.action}
+                        </p>
+                        <div class="flex items-center space-x-2 mt-1">
+                            <i class="fas ${activity.icon} ${activity.color}"></i>
+                            <span class="text-sm text-gray-500">${activity.time}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderLiveTalksWidget() {
+            const liveTalksWidget = document.getElementById('live-talks-widget');
+            const widgetTalks = liveTalks.slice(0, 3);
+
+            liveTalksWidget.innerHTML = widgetTalks.map(talk => `
+                <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-xl hover:bg-gray-100 cursor-pointer" onclick="joinLiveTalk(${talk.id})">
+                    <div class="w-8 h-8 gradient-primary rounded-full flex items-center justify-center text-white font-bold text-sm">
+                        ${talk.hostAvatar}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="font-medium text-gray-800 text-sm truncate">${talk.title}</p>
+                        <div class="flex items-center space-x-2 text-xs text-gray-600">
+                            <span>${talk.participants} listening</span>
+                            <span>•</span>
+                            <span>${talk.duration}</span>
+                        </div>
+                    </div>
+                    <div class="w-2 h-2 bg-red-500 rounded-full live-indicator"></div>
+                </div>
+            `).join('');
+        }
+
+        function renderTopContributors() {
+            const topContributors = document.getElementById('top-contributors');
+            const contributors = leaderboard.slice(0, 5);
+
+            topContributors.innerHTML = contributors.map((contributor, index) => `
+                <div class="flex items-center space-x-3">
+                    <div class="flex items-center justify-center w-6 h-6 text-sm font-bold ${index < 3 ? 'text-yellow-600' : 'text-gray-600'}">
+                        ${index < 3 ? '🏆' : contributor.rank}
+                    </div>
+                    <div class="w-8 h-8 gradient-primary rounded-full flex items-center justify-center text-white font-bold text-sm">
+                        ${contributor.avatar}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="font-medium text-gray-800 text-sm truncate">${contributor.name}</p>
+                        <p class="text-xs text-gray-600">Level ${contributor.level} • ${contributor.xp.toLocaleString()} XP</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Chat Rooms Functions
+        function renderChatRooms() {
+            const chatRoomsList = document.getElementById('chat-rooms-list');
+            
+            chatRoomsList.innerHTML = chatRooms.map(room => `
+                <div class="chat-room p-3 rounded-xl cursor-pointer hover:bg-gray-50 ${room.premium ? 'premium' : ''} ${room.active ? 'active' : ''}" onclick="joinChatRoom('${room.id}')">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="font-semibold text-gray-800 text-sm">${room.name}</h4>
+                        ${room.premium ? '<i class="fas fa-crown text-yellow-500 text-xs"></i>' : ''}
+                    </div>
+                    <p class="text-xs text-gray-600 mb-2">${room.description}</p>
+                    <div class="flex items-center justify-between text-xs text-gray-500">
+                        <span>${room.members.toLocaleString()} members</span>
+                        <span class="flex items-center space-x-1">
+                            <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                            <span>${room.online} online</span>
+                        </span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function joinChatRoom(roomId) {
+            if (roomId !== currentChatRoom) {
+                // Update active room
+                chatRooms.forEach(room => room.active = room.id === roomId);
+                currentChatRoom = roomId;
+                
+                const room = chatRooms.find(r => r.id === roomId);
+                
+                // Check if premium room and user doesn't have premium
+                if (room.premium && !currentUser.premium) {
+                    showToast('Premium subscription required to access this room');
+                    showSection('premium');
+                    return;
+                }
+                
+                // Update UI
+                renderChatRooms();
+                updateChatWindow(room);
+                loadChatMessages(roomId);
+            }
+        }
+
+        function updateChatWindow(room) {
+            document.getElementById('current-room-name').textContent = room.name;
+            document.getElementById('current-room-info').textContent = room.description;
+            document.getElementById('room-members').textContent = `${room.members.toLocaleString()} members • ${room.online} online`;
+        }
+
+        function loadChatMessages(roomId) {
+            const chatMessagesContainer = document.getElementById('chat-messages');
+            const messages = chatMessages[roomId] || [];
+            
+            if (messages.length === 0) {
+                chatMessagesContainer.innerHTML = `
+                    <div class="text-center text-gray-500 py-8">
+                        <i class="fas fa-comments text-4xl mb-4"></i>
+                        <p>Be the first to start the conversation!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            chatMessagesContainer.innerHTML = messages.map(message => `
+                <div class="flex items-start space-x-3">
+                    <div class="w-8 h-8 gradient-primary rounded-full flex items-center justify-center text-white font-bold text-sm">
+                        ${message.avatar}
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-center space-x-2 mb-1">
+                            <span class="font-semibold text-gray-800 text-sm">${message.user}</span>
+                            ${message.badges.map(badge => getBadgeHTML(badge)).join('')}
+                            <span class="text-xs text-gray-500">${message.timestamp}</span>
+                        </div>
+                        <p class="text-gray-700 text-sm">${message.message}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getBadgeHTML(badge) {
+            const badges = {
+                'verified': '<span class="badge badge-verified">✓ Verified</span>',
+                'premium': '<span class="badge badge-premium">Premium</span>',
+                'mentor': '<span class="badge badge-mentor">Mentor</span>',
+                'hr': '<span class="badge badge-hr">HR</span>'
+            };
+            return badges[badge] || '';
+        }
+
+        function handleChatKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendChatMessage();
+            }
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            
+            if (!message || !currentChatRoom) return;
+            
+            // Add message to chat
+            if (!chatMessages[currentChatRoom]) {
+                chatMessages[currentChatRoom] = [];
+            }
+            
+            const newMessage = {
+                id: Date.now(),
+                user: currentUser.name,
+                avatar: currentUser.avatar,
+                message: message,
+                timestamp: 'now',
+                badges: currentUser.badges
+            };
+            
+            chatMessages[currentChatRoom].push(newMessage);
+            input.value = '';
+            
+            // Reload messages
+            loadChatMessages(currentChatRoom);
+            
+            // Add XP
+            addXP(5);
+            showToast('Message sent! +5 XP');
+        }
+
+        // Live Talks Functions
+        function renderLiveTalks() {
+            const liveRoomsGrid = document.getElementById('live-rooms-grid');
+            
+            liveRoomsGrid.innerHTML = liveTalks.map(talk => `
+                <div class="live-room relative">
+                    <div class="relative z-10">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center space-x-2">
+                                <div class="w-8 h-8 bg-white bg-opacity-20 rounded-full flex items-center justify-center text-white font-bold text-sm">
+                                    ${talk.hostAvatar}
+                                </div>
+                                <span class="text-white text-sm font-medium">${talk.host}</span>
+                            </div>
+                            <div class="flex items-center space-x-1 bg-red-500 px-2 py-1 rounded-full">
+                                <div class="w-2 h-2 bg-white rounded-full live-indicator"></div>
+                                <span class="text-white text-xs font-bold">LIVE</span>
+                            </div>
+                        </div>
+                        
+                        <h3 class="text-white text-lg font-bold mb-2">${talk.title}</h3>
+                        
+                        <div class="flex items-center justify-between text-white text-sm">
+                            <span>${talk.participants} listening</span>
+                            <span>${talk.duration}</span>
+                        </div>
+                        
+                        <button onclick="joinLiveTalk(${talk.id})" class="w-full mt-4 bg-white bg-opacity-20 text-white py-2 rounded-xl hover:bg-opacity-30 font-medium">
+                            Join Talk
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function joinLiveTalk(talkId) {
+            const talk = liveTalks.find(t => t.id === talkId);
+            if (talk) {
+                showToast(`Joining "${talk.title}"...`);
+                // In a real app, this would open the live talk interface
+            }
+        }
+
+        function createLiveTalk() {
+            if (!currentUser.premium) {
+                showToast('Premium subscription required to host live talks');
+                showSection('premium');
+                return;
+            }
+            showToast('Live talk creation feature coming soon!');
+        }
+
+        function startLiveTalk() {
+            createLiveTalk();
+        }
+
+        // ProReels Functions
+        function renderProReels() {
+            const proreelsGrid = document.getElementById('proreels-grid');
+            
+            proreelsGrid.innerHTML = proReels.map(reel => `
+                <div class="reel-card ${reel.thumbnail} cursor-pointer" onclick="playReel(${reel.id})">
+                    <div class="reel-overlay">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center space-x-2">
+                                <div class="w-6 h-6 bg-white bg-opacity-20 rounded-full flex items-center justify-center text-white font-bold text-xs">
+                                    ${reel.creatorAvatar}
+                                </div>
+                                <span class="text-white text-xs font-medium">${reel.creator}</span>
+                            </div>
+                            <button onclick="likeReel(${reel.id}); event.stopPropagation();" class="text-white hover:text-red-300">
+                                <i class="fas fa-heart"></i>
+                            </button>
+                        </div>
+                        <h4 class="text-white text-sm font-semibold mb-2">${reel.title}</h4>
+                        <div class="flex items-center justify-between text-white text-xs">
+                            <span>${reel.views} views</span>
+                            <span>${reel.likes} likes</span>
+                        </div>
+                    </div>
+                    <div class="absolute top-4 right-4">
+                        <i class="fas fa-play text-white text-2xl"></i>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function playReel(reelId) {
+            const reel = proReels.find(r => r.id === reelId);
+            if (reel) {
+                showToast(`Playing "${reel.title}"...`);
+                // In a real app, this would open the reel player
+            }
+        }
+
+        function likeReel(reelId) {
+            const reel = proReels.find(r => r.id === reelId);
+            if (reel) {
+                reel.likes += 1;
+                renderProReels();
+                addXP(2);
+                showToast('Reel liked! +2 XP');
+            }
+        }
+
+        function createProReel() {
+            document.getElementById('create-reel-modal').classList.add('active');
+        }
+
+        function publishReel() {
+            showToast('ProReel published successfully! +10 XP');
+            addXP(10);
+            closeModal('create-reel-modal');
+        }
+
+        function generateCaption() {
+            const captions = [
+                "Just shared my journey to landing my dream job! 🚀 #CareerGoals",
+                "Here's what I learned from 50+ interviews 💡 #InterviewTips",
+                "Building my startup from scratch - here's what I wish I knew earlier 🏗️ #StartupLife",
+                "5 coding mistakes I made as a beginner (and how to avoid them) 💻 #CodingTips"
+            ];
+            
+            const randomCaption = captions[Math.floor(Math.random() * captions.length)];
+            document.querySelector('#create-reel-modal textarea').value = randomCaption;
+            showToast('AI caption generated!');
+        }
+
+        function filterReels(category) {
+            // Update active filter button
+            document.querySelectorAll('#proreels-section button').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white');
+                btn.classList.add('bg-gray-200', 'text-gray-700');
+            });
+            
+            event.target.classList.remove('bg-gray-200', 'text-gray-700');
+            event.target.classList.add('bg-blue-600', 'text-white');
+            
+            // Filter reels (in a real app, this would filter the data)
+            showToast(`Showing ${category === 'all' ? 'all' : category} reels`);
+        }
+
+        // Resume Builder Functions
+        function startResumeBuilder() {
+            showToast('Launching AI Resume Builder...');
+            // In a real app, this would open the resume builder interface
+        }
+
+        function uploadResume() {
+            showToast('Resume upload feature coming soon!');
+        }
+
+        function atsChecker() {
+            showToast('ATS Checker: Your resume scores 85/100 for ATS compatibility');
+        }
+
+        function coverLetterGenerator() {
+            showToast('AI Cover Letter Generator launching...');
+        }
+
+        function autoApplyJobs() {
+            showToast('Auto-applying to 15 matching jobs... This may take a few minutes.');
+        }
+
+        // Dev Tools Functions
+        function renderDevTools() {
+            const devToolsGrid = document.getElementById('dev-tools-grid');
+            
+            const tools = [
+                {
+                    id: 1,
+                    name: 'AI Code Generator',
+                    description: 'GPT-assisted code snippets for multiple languages',
+                    icon: 'fa-code',
+                    gradient: 'gradient-primary',
+                    premium: false
+                },
+                {
+                    id: 2,
+                    name: 'PDF Tool Suite',
+                    description: 'Convert, merge, split, and sign PDFs',
+                    icon: 'fa-file-pdf',
+                    gradient: 'gradient-success',
+                    premium: false
+                },
+                {
+                    id: 3,
+                    name: 'Interview Simulator',
+                    description: 'Practice coding interviews with AI feedback',
+                    icon: 'fa-microphone-alt',
+                    gradient: 'gradient-warning',
+                    premium: true
+                },
+                {
+                    id: 4,
+                    name: 'Portfolio Builder',
+                    description: 'Create stunning developer portfolios',
+                    icon: 'fa-laptop-code',
+                    gradient: 'gradient-secondary',
+                    premium: false
+                },
+                {
+                    id: 5,
+                    name: 'API Testing Tool',
+                    description: 'Test and debug APIs with ease',
+                    icon: 'fa-plug',
+                    gradient: 'gradient-primary',
+                    premium: true
+                },
+                {
+                    id: 6,
+                    name: 'Code Formatter',
+                    description: 'Format and beautify your code',
+                    icon: 'fa-align-left',
+                    gradient: 'gradient-success',
+                    premium: false
+                }
+            ];
+            
+            devToolsGrid.innerHTML = tools.map(tool => `
+                <div class="dev-tool-card">
+                    <div class="text-center mb-4">
+                        <div class="w-16 h-16 ${tool.gradient} rounded-xl flex items-center justify-center text-white mx-auto mb-4">
+                            <i class="fas ${tool.icon} text-2xl"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-gray-800 mb-2">${tool.name}</h3>
+                        ${tool.premium ? '<span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded-full mb-2 inline-block">Premium</span>' : ''}
+                        <p class="text-gray-600 text-sm">${tool.description}</p>
+                    </div>
+                    
+                    <button onclick="useTool(${tool.id})" class="${tool.gradient} text-white w-full py-3 rounded-xl hover:opacity-90 font-medium">
+                        ${tool.premium && !currentUser.premium ? 'Upgrade to Use' : 'Launch Tool'}
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function useTool(toolId) {
+            const toolNames = {
+                1: 'AI Code Generator',
+                2: 'PDF Tool Suite',
+                3: 'Interview Simulator',
+                4: 'Portfolio Builder',
+                5: 'API Testing Tool',
+                6: 'Code Formatter'
+            };
+            
+            const toolName = toolNames[toolId];
+            const tool = [1,2,3,4,5,6].find(t => t === toolId);
+            
+            // Check if premium tool and user doesn't have premium
+            if ([3, 5].includes(toolId) && !currentUser.premium) {
+                showToast('Premium subscription required for this tool');
+                showSection('premium');
+                return;
+            }
+            
+            showToast(`Launching ${toolName}...`);
+        }
+
+        // Jobs Functions
+        function renderJobs() {
+            const jobsList = document.getElementById('jobs-list');
+            
+            jobsList.innerHTML = filteredJobs.map(job => `
+                <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100 hover:shadow-xl transition-all ${job.featured ? 'ring-2 ring-yellow-400' : ''}">
+                    ${job.featured ? '<div class="absolute -top-2 left-6 bg-yellow-400 text-yellow-900 px-3 py-1 rounded-full text-xs font-bold">Featured</div>' : ''}
+                    ${job.urgent ? '<div class="absolute -top-2 right-6 bg-red-500 text-white px-3 py-1 rounded-full text-xs font-bold">Urgent</div>' : ''}
+                    
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                            <div class="flex items-center space-x-3 mb-3">
+                                <div class="w-12 h-12 gradient-primary rounded-xl flex items-center justify-center text-white font-bold">
+                                    ${job.company.charAt(0)}
+                                </div>
+                                <div>
+                                    <h3 class="text-xl font-bold text-gray-800">${job.title}</h3>
+                                    <p class="text-gray-600">${job.company} • ${job.location.charAt(0).toUpperCase() + job.location.slice(1)}</p>
+                                </div>
+                            </div>
+                            
+                            <p class="text-gray-600 text-sm mb-4 line-clamp-2">${job.description}</p>
+                            
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                ${job.skills.map(skill => `<span class="bg-blue-100 text-blue-800 text-sm px-3 py-1 rounded-full">${skill}</span>`).join('')}
+                                <span class="bg-green-100 text-green-800 text-sm px-3 py-1 rounded-full">${job.type.charAt(0).toUpperCase() + job.type.slice(1)}</span>
+                                ${job.match >= 90 ? '<span class="bg-yellow-100 text-yellow-800 text-sm px-3 py-1 rounded-full">Perfect Match</span>' : ''}
+                            </div>
+                            
+                            <div class="flex items-center space-x-6 text-gray-600 text-sm">
+                                <span><i class="fas fa-rupee-sign mr-1"></i>${job.salary}</span>
+                                <span><i class="fas fa-briefcase mr-1"></i>${job.experience.charAt(0).toUpperCase() + job.experience.slice(1)}</span>
+                                <span><i class="fas fa-clock mr-1"></i>${job.posted}</span>
+                                <span><i class="fas fa-users mr-1"></i>${job.applicants} applicants</span>
+                            </div>
+                        </div>
+                        
+                        <div class="flex flex-col space-y-2 ml-6">
+                            <div class="text-right mb-2">
+                                <span class="bg-green-100 text-green-800 text-sm px-3 py-1 rounded-full font-semibold">${job.match}% Match</span>
+                            </div>
+                            
+                            <div class="flex items-center space-x-2">
+                                <button onclick="saveJob(${job.id})" class="p-2 ${job.saved ? 'text-purple-600 bg-purple-100' : 'text-gray-600 hover:bg-gray-100'} rounded-lg transition-colors">
+                                    <i class="fas fa-bookmark"></i>
+                                </button>
+                                <button onclick="shareJob(${job.id})" class="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">
+                                    <i class="fas fa-share"></i>
+                                </button>
+                            </div>
+                            
+                            ${job.applied ? 
+                                '<button class="bg-green-100 text-green-800 px-6 py-2 rounded-xl font-medium cursor-not-allowed">Applied ✓</button>' :
+                                `<button onclick="applyToJob(${job.id})" class="gradient-primary text-white px-6 py-2 rounded-xl hover:opacity-90 font-medium">Apply Now</button>`
+                            }
+                            
+                            <button onclick="viewJobDetails(${job.id})" class="border border-gray-300 text-gray-700 px-6 py-2 rounded-xl hover:bg-gray-50 font-medium text-sm">
+                                View Details
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            // Update jobs count
+            document.getElementById('jobs-count').textContent = filteredJobs.length;
+            
+            // Render AI recommendations and saved jobs
+            renderAIRecommendations();
+            renderSavedJobs();
+        }
+
+        function renderAIRecommendations() {
+            const aiRecommendationsDiv = document.getElementById('ai-recommendations');
+            
+            aiRecommendationsDiv.innerHTML = aiRecommendations.map(rec => `
+                <div class="p-3 bg-blue-50 rounded-xl hover:bg-blue-100 cursor-pointer transition-colors" onclick="viewJob(${rec.jobId})">
+                    <h4 class="font-semibold text-gray-800 text-sm mb-1">${rec.title}</h4>
+                    <p class="text-xs text-gray-600 mb-2">${rec.reason}</p>
+                    <div class="flex items-center justify-between">
+                        <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">${rec.match}% Match</span>
+                        <i class="fas fa-arrow-right text-blue-600 text-xs"></i>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderSavedJobs() {
+            const savedJobsDiv = document.getElementById('saved-jobs');
+            const userSavedJobs = jobs.filter(job => job.saved);
+            
+            if (userSavedJobs.length === 0) {
+                savedJobsDiv.innerHTML = '<p class="text-sm text-gray-600">No saved jobs yet</p>';
+                return;
+            }
+            
+            savedJobsDiv.innerHTML = userSavedJobs.map(job => `
+                <div class="p-3 bg-purple-50 rounded-xl hover:bg-purple-100 cursor-pointer transition-colors" onclick="viewJob(${job.id})">
+                    <h4 class="font-semibold text-gray-800 text-sm mb-1">${job.title}</h4>
+                    <p class="text-xs text-gray-600 mb-2">${job.company}</p>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs text-gray-500">${job.posted}</span>
+                        <i class="fas fa-arrow-right text-purple-600 text-xs"></i>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function applyToJob(jobId) {
+            const job = jobs.find(j => j.id === jobId);
+            if (job && !job.applied) {
+                job.applied = true;
+                job.applicants += 1;
+                appliedJobs.push(job);
+                
+                showToast(`Applied to ${job.title} at ${job.company}! +15 XP`);
+                addXP(15);
+                renderJobs();
+                
+                // Auto-apply to other portals if enabled
+                setTimeout(() => {
+                    showToast('Auto-applying to LinkedIn, Naukri, and Internshala...');
+                }, 1000);
+            }
+        }
+
+        function saveJob(jobId) {
+            const job = jobs.find(j => j.id === jobId);
+            if (job) {
+                job.saved = !job.saved;
+                
+                if (job.saved) {
+                    savedJobs.push(job);
+                    showToast('Job saved to your list! +2 XP');
+                    addXP(2);
+                } else {
+                    const index = savedJobs.findIndex(j => j.id === jobId);
+                    if (index > -1) savedJobs.splice(index, 1);
+                    showToast('Job removed from saved list');
+                }
+                
+                renderJobs();
+            }
+        }
+
+        function shareJob(jobId) {
+            const job = jobs.find(j => j.id === jobId);
+            if (job) {
+                showToast(`Sharing ${job.title} at ${job.company}...`);
+                // In a real app, this would open share options
+            }
+        }
+
+        function viewJob(jobId) {
+            const job = jobs.find(j => j.id === jobId);
+            if (job) {
+                showToast(`Opening ${job.title} details...`);
+                // In a real app, this would show job details modal
+            }
+        }
+
+        function viewJobDetails(jobId) {
+            viewJob(jobId);
+        }
+
+        function searchJobs() {
+            const searchTerm = document.getElementById('job-search').value.toLowerCase();
+            
+            filteredJobs = jobs.filter(job => 
+                job.title.toLowerCase().includes(searchTerm) ||
+                job.company.toLowerCase().includes(searchTerm) ||
+                job.skills.some(skill => skill.toLowerCase().includes(searchTerm))
+            );
+            
+            renderJobs();
+        }
+
+        function filterJobs() {
+            const locationFilter = document.getElementById('location-filter').value;
+            const typeFilter = document.getElementById('type-filter').value;
+            const experienceFilter = document.getElementById('experience-filter').value;
+            
+            filteredJobs = jobs.filter(job => {
+                const locationMatch = !locationFilter || job.location === locationFilter;
+                const typeMatch = !typeFilter || job.type === typeFilter;
+                const experienceMatch = !experienceFilter || job.experience === experienceFilter;
+                
+                return locationMatch && typeMatch && experienceMatch;
+            });
+            
+            renderJobs();
+        }
+
+        function sortJobs() {
+            const sortBy = document.getElementById('sort-jobs').value;
+            
+            switch(sortBy) {
+                case 'relevance':
+                    filteredJobs.sort((a, b) => b.match - a.match);
+                    break;
+                case 'date':
+                    filteredJobs.sort((a, b) => new Date(b.posted) - new Date(a.posted));
+                    break;
+                case 'salary':
+                    filteredJobs.sort((a, b) => {
+                        const aSalary = parseInt(a.salary.replace(/[^\d]/g, ''));
+                        const bSalary = parseInt(b.salary.replace(/[^\d]/g, ''));
+                        return bSalary - aSalary;
+                    });
+                    break;
+                case 'match':
+                    filteredJobs.sort((a, b) => b.match - a.match);
+                    break;
+            }
+            
+            renderJobs();
+        }
+
+        function loadMoreJobs() {
+            showToast('Loading more jobs...');
+            // In a real app, this would load more jobs from the server
+        }
+
+        function showJobPostModal() {
+            document.getElementById('job-post-modal').classList.add('active');
+        }
+
+        function publishJob() {
+            const title = document.getElementById('job-title').value;
+            const company = document.getElementById('job-company').value;
+            const location = document.getElementById('job-location').value;
+            const type = document.getElementById('job-type').value;
+            const skills = document.getElementById('job-skills').value;
+            const description = document.getElementById('job-description').value;
+            
+            if (!title || !company || !location || !type || !skills || !description) {
+                showToast('Please fill in all required fields');
+                return;
+            }
+            
+            const newJob = {
+                id: jobs.length + 1,
+                title,
+                company,
+                location,
+                type,
+                salary: document.getElementById('job-salary').value || 'Competitive',
+                experience: document.getElementById('job-experience').value,
+                skills: skills.split(',').map(s => s.trim()),
+                posted: 'Just now',
+                applicants: 0,
+                match: Math.floor(Math.random() * 20) + 70,
+                description,
+                featured: false,
+                urgent: false,
+                saved: false,
+                applied: false
+            };
+            
+            jobs.unshift(newJob);
+            filteredJobs = [...jobs];
+            
+            showToast('Job posted successfully! +25 XP');
+            addXP(25);
+            closeModal('job-post-modal');
+            renderJobs();
+            
+            // Clear form
+            document.getElementById('job-title').value = '';
+            document.getElementById('job-company').value = '';
+            document.getElementById('job-location').value = '';
+            document.getElementById('job-type').value = '';
+            document.getElementById('job-skills').value = '';
+            document.getElementById('job-description').value = '';
+            document.getElementById('job-salary').value = '';
+        }
+
+        function generateJobDescription() {
+            const title = document.getElementById('job-title').value;
+            const company = document.getElementById('job-company').value;
+            
+            if (!title || !company) {
+                showToast('Please enter job title and company first');
+                return;
+            }
+            
+            const descriptions = [
+                `Join ${company} as a ${title} and be part of our innovative team. You'll work on cutting-edge projects, collaborate with talented professionals, and contribute to products used by millions. We offer competitive compensation, flexible work arrangements, and excellent growth opportunities.`,
+                `We're looking for a passionate ${title} to join ${company}. In this role, you'll design and develop scalable solutions, work with modern technologies, and make a real impact. Perfect opportunity for someone looking to advance their career in a dynamic environment.`,
+                `${company} is seeking a talented ${title} to help us build the future. You'll be responsible for developing high-quality software, participating in code reviews, and mentoring junior developers. Great benefits and work-life balance included.`
+            ];
+            
+            const randomDescription = descriptions[Math.floor(Math.random() * descriptions.length)];
+            document.getElementById('job-description').value = randomDescription;
+            showToast('AI job description generated!');
+        }
+
+        function showResumeUpload() {
+            document.getElementById('resume-upload-modal').classList.add('active');
+        }
+
+        function analyzeResume() {
+            showToast('Analyzing resume... This may take a moment.');
+            
+            setTimeout(() => {
+                showToast('Resume analysis complete! Found 23 matching jobs.');
+                closeModal('resume-upload-modal');
+                
+                // Update resume status
+                document.getElementById('resume-status').innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-12 h-12 gradient-primary rounded-xl flex items-center justify-center">
+                                <i class="fas fa-file-alt text-white"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-gray-800">Resume Analysis Complete</h3>
+                                <p class="text-sm text-gray-600">Found 23 matching jobs • Skills: React, JavaScript, Python</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-semibold mb-1">
+                                ATS Score: 92/100
+                            </div>
+                            <button onclick="optimizeResume()" class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                                <i class="fas fa-magic mr-1"></i>Optimize Resume
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                addXP(10);
+            }, 2000);
+        }
+
+        function optimizeResume() {
+            showToast('Opening resume optimizer...');
+            showSection('resume-builder');
+        }
+
+        // Leaderboard Functions
+        function renderLeaderboard() {
+            const leaderboardList = document.getElementById('leaderboard-list');
+            
+            leaderboardList.innerHTML = leaderboard.map(user => `
+                <div class="p-6 flex items-center space-x-4">
+                    <div class="flex items-center justify-center w-8 h-8 text-lg font-bold ${user.rank <= 3 ? 'text-yellow-600' : 'text-gray-600'}">
+                        ${user.rank <= 3 ? (user.rank === 1 ? '🥇' : user.rank === 2 ? '🥈' : '🥉') : user.rank}
+                    </div>
+                    <div class="w-12 h-12 gradient-primary rounded-full flex items-center justify-center text-white font-bold">
+                        ${user.avatar}
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex items-center space-x-2 mb-1">
+                            <h4 class="font-bold text-gray-800">${user.name}</h4>
+                            ${user.badges.map(badge => getBadgeHTML(badge)).join('')}
+                        </div>
+                        <p class="text-sm text-gray-600 mb-1">${user.contributions}</p>
+                        <div class="flex items-center space-x-4 text-sm text-gray-500">
+                            <span>Level ${user.level}</span>
+                            <span>${user.xp.toLocaleString()} XP</span>
+                        </div>
+                    </div>
+                    ${user.rank === 4 ? '<span class="bg-blue-100 text-blue-800 text-sm px-3 py-1 rounded-full">You</span>' : ''}
+                </div>
+            `).join('');
+        }
+
+        function showLeaderboard(period) {
+            // Update active tab
+            document.querySelectorAll('#leaderboard-section button').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white');
+                btn.classList.add('bg-gray-200', 'text-gray-700');
+            });
+            
+            event.target.classList.remove('bg-gray-200', 'text-gray-700');
+            event.target.classList.add('bg-blue-600', 'text-white');
+            
+            showToast(`Showing ${period} leaderboard`);
+        }
+
+        // AI Assistant Functions
+        function showAIAssistant() {
+            document.getElementById('ai-assistant-modal').classList.add('active');
+        }
+
+        function askAI(topic) {
+            const responses = {
+                'resume': 'Here are some key resume tips: 1) Use action verbs, 2) Quantify achievements, 3) Tailor for each job, 4) Keep it concise (1-2 pages), 5) Use ATS-friendly formatting.',
+                'interview': 'Interview preparation tips: 1) Research the company thoroughly, 2) Practice common questions, 3) Prepare STAR method examples, 4) Ask thoughtful questions, 5) Follow up after the interview.',
+                'jobs': 'Job search strategies: 1) Use multiple job boards, 2) Network actively, 3) Optimize your LinkedIn profile, 4) Apply early to new postings, 5) Follow up on applications.',
+                'skills': 'Skill development advice: 1) Focus on in-demand skills, 2) Build projects to showcase abilities, 3) Take online courses, 4) Join coding communities, 5) Practice consistently.'
+            };
+            
+            showToast(`AI: ${responses[topic]}`);
+        }
+
+        function sendAIMessage() {
+            const input = document.getElementById('ai-input');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Simulate AI response
+            setTimeout(() => {
+                showToast('AI: Thanks for your question! I\'m processing your request...');
+            }, 500);
+            
+            input.value = '';
+        }
+
+        // Utility Functions
+        function addXP(amount) {
+            currentUser.xp += amount;
+            
+            // Check for level up
+            if (currentUser.xp >= currentUser.maxXp) {
+                currentUser.level += 1;
+                currentUser.xp = currentUser.xp - currentUser.maxXp;
+                currentUser.maxXp = Math.floor(currentUser.maxXp * 1.2);
+                showToast(`🎉 Level Up! You're now Level ${currentUser.level}!`);
+            }
+            
+            // Update XP bar
+            const xpBar = document.querySelector('.xp-bar');
+            const xpPercentage = (currentUser.xp / currentUser.maxXp) * 100;
+            xpBar.style.width = `${xpPercentage}%`;
+            
+            // Update XP display
+            document.querySelector('.xp-bar').parentElement.previousElementSibling.lastElementChild.textContent = 
+                `${currentUser.xp.toLocaleString()} / ${currentUser.maxXp.toLocaleString()}`;
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            toastMessage.textContent = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function refreshFeed() {
+            showToast('Feed refreshed!');
+            renderActivityFeed();
+        }
+
+        function showNotifications() {
+            showToast('Notifications feature coming soon!');
+        }
+
+        function showProfileMenu() {
+            showToast('Profile menu feature coming soon!');
+        }
+
+        function upgradeToPremium() {
+            showToast('Redirecting to premium upgrade...');
+        }
+
+        function showAISuggestions() {
+            const suggestionsDiv = document.getElementById('ai-suggestions');
+            const suggestions = [
+                'Great question!',
+                'Thanks for sharing!',
+                'I agree with this',
+                'Can you elaborate?',
+                'Interesting perspective'
+            ];
+            
+            suggestionsDiv.innerHTML = suggestions.map(suggestion => 
+                `<span class="ai-suggestion" onclick="useSuggestion('${suggestion}')">${suggestion}</span>`
+            ).join('');
+            
+            suggestionsDiv.classList.toggle('hidden');
+        }
+
+        function useSuggestion(suggestion) {
+            document.getElementById('chat-input').value = suggestion;
+            document.getElementById('ai-suggestions').classList.add('hidden');
+        }
+
+        function attachFile() {
+            showToast('File attachment feature coming soon!');
+        }
+
+        function showEmojiPicker() {
+            showToast('Emoji picker feature coming soon!');
+        }
+
+        function showRoomInfo() {
+            showToast('Room info feature coming soon!');
+        }
+
+        // Close modals when clicking outside
+        document.addEventListener('click', function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+            }
+        });
+
+        // Initialize tooltips and other interactive elements
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add any additional initialization here
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96a6cc34831e4254',t:'MTc1NDQwMjE4NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
